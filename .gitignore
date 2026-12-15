@@ -1,0 +1,5 @@
+events.exe
+events
+events.dat
+*.o
+.vscode/
