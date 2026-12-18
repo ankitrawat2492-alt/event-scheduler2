@@ -5,597 +5,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Campus Event Scheduler</title>
 <style>
-  :root { --bg:#f4f6fb; --card:#fff; --ink:#1f2433; --muted:#6b7285; --brand:#4f46e5; --brand2:#7c3aed;
-          --ok:#16a34a; --bad:#dc2626; --line:#e6e9f2; }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-  header { background: linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; padding: 26px 0 70px; }
-  .head-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  h1 { margin:0; font-size: 26px; }
-  .tag { margin:4px 0 0; opacity:.85; font-size:14px; }
-  .role { display:flex; align-items:center; gap:10px; }
-  #roleBadge { background: rgba(255,255,255,.2); padding: 6px 12px; border-radius: 99px; font-size: 13px; }
-  main { margin-top: -46px; padding-bottom: 40px; }
-  .stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom: 20px; }
-  .stat { background:var(--card); border-radius:14px; padding:14px 16px; box-shadow:0 4px 14px rgba(31,36,51,.08); }
-  .stat b { display:block; font-size:24px; color:var(--brand); }
-  .stat span { color:var(--muted); font-size:13px; }
-  .panel { background:var(--card); border-radius:14px; padding:18px; margin-bottom:20px; box-shadow:0 4px 14px rgba(31,36,51,.06); }
-  .panel h2 { margin:0 0 12px; font-size:17px; }
-  .form-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
-  .full { grid-column: 1 / -1; }
-  label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
-  input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; font-family:inherit; color:var(--ink); }
-  textarea { resize:vertical; min-height:70px; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid #c7c3fb; border-color: var(--brand); }
-  .btn { border:0; padding:10px 16px; border-radius:10px; font-size:14px; cursor:pointer; font-weight:600; }
-  .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .btn-primary { background:var(--brand); color:#fff; }
-  .btn-primary:hover:not(:disabled) { background:#4338ca; }
-  .btn-ghost { background:#eef0fb; color:var(--brand); }
-  .btn-danger { background:#fdecec; color:var(--bad); }
-  .btn-light { background:#fff; color:var(--brand); }
-  .msg { color:var(--bad); min-height:1.2em; font-size:13px; margin:8px 0 0; }
-  .hint { font-size:12px; color:var(--muted); margin:0 0 8px; }
-  .toolbar { margin-bottom: 14px; }
-  .section-title { margin: 26px 0 12px; font-size: 18px; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
-  .fest { background:var(--card); border-radius:18px; padding:20px; margin-bottom:24px; border-left:6px solid var(--brand2); box-shadow:0 4px 14px rgba(31,36,51,.07); }
-  .fest-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start; margin-bottom:14px; }
-  .fest h2 { margin:0 0 4px; font-size:21px; }
-  .fest .when { font-size:13px; color:var(--brand2); font-weight:600; margin:0 0 6px; }
-  .fest .desc { margin:0; }
-  .card { background:#fbfbfe; border:1px solid var(--line); border-radius:16px; padding:18px; border-top:4px solid var(--brand); }
-  .solo .card, .grid.solo > .card { background:var(--card); box-shadow:0 4px 14px rgba(31,36,51,.07); }
-  .card.past { border-top-color:#b8bdcc; opacity:.8; }
-  .card-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-  .card h3 { margin:0 0 8px; font-size:17px; word-break:break-word; }
-  .badge { font-size:12px; padding:4px 10px; border-radius:99px; white-space:nowrap; font-weight:600; }
-  .badge.green { background:#e7f7ec; color:var(--ok); }
-  .badge.red { background:#fdecec; color:var(--bad); }
-  .badge.gray { background:#eceef4; color:var(--muted); }
-  .badge.blue { background:#e6efff; color:#2563eb; }
-  .desc { white-space: pre-line; font-size:13.5px; color:#4a5168; margin:0 0 10px; word-break:break-word; }
-  .meta { margin:3px 0; font-size:14px; color:#3b4256; }
-  .bar { height:8px; background:#eceffa; border-radius:99px; overflow:hidden; margin-top:10px; }
-  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--brand),var(--brand2)); }
-  .seats { margin:6px 0 2px; font-size:12.5px; color:var(--muted); }
-  .rate { font-size:13px; color:#b45309; margin:6px 0 12px; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .actions .btn { padding:8px 12px; font-size:13px; }
-  body:not(.admin) .admin-only { display:none !important; }
-  .empty { text-align:center; color:var(--muted); padding:40px 0; }
-  dialog { border:0; border-radius:16px; padding:24px; width:min(480px,92vw); box-shadow:0 20px 50px rgba(0,0,0,.25); }
-  dialog::backdrop { background: rgba(20,20,40,.5); }
-  dialog h3 { margin:0 0 14px; }
-  .row-end { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
-  .stack > div { margin-bottom:10px; }
-  .pick { display:flex; flex-direction:column; gap:6px; padding:10px 0; border-bottom:1px solid var(--line); }
-  .pick small { color:var(--muted); display:block; }
-  .picks { max-height:260px; overflow:auto; margin-top:6px; }
-  .reglist { list-style:none; padding:0; margin:0; max-height:340px; overflow:auto; }
-  .reglist li { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
-  .reglist li.sum { font-weight:600; color:var(--brand); }
-  .reglist small { color:var(--muted); display:block; word-break:break-word; }
-  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(30px); background:#1f2433; color:#fff;
-           padding:12px 18px; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; font-size:14px; max-width:90vw; z-index:10; }
-  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 30px; }
+  body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 12px; }
+  form, .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  input, button { padding: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  #msg { color: #c00; min-height: 1.2em; }
 </style>
 </head>
 <body>
+<h2>Campus Event Scheduler</h2>
 
-<header>
-  <div class="wrap head-row">
-    <div>
-      <h1>🎓 Campus Event Scheduler</h1>
-      <p class="tag">Discover campus events, join as participant or audience, and share feedback</p>
-    </div>
-    <div class="role">
-      <span id="roleBadge">Student view</span>
-      <button id="loginBtn" class="btn btn-light">Admin login</button>
-      <button id="logoutBtn" class="btn btn-light" hidden>Logout</button>
-    </div>
-  </div>
-</header>
+<form id="f">
+  <input name="name" placeholder="Event name" required>
+  <input name="venue" placeholder="Venue" required>
+  <input name="date" type="date" required>
+  <input name="start" type="time" required>
+  <input name="end" type="time" required>
+  <button>Add event</button>
+</form>
+<div id="msg"></div>
 
-<main class="wrap">
-  <div class="stats">
-    <div class="stat"><b id="sEvents">0</b><span>Total events</span></div>
-    <div class="stat"><b id="sFests">0</b><span>Festivals</span></div>
-    <div class="stat"><b id="sUpcoming">0</b><span>Upcoming / ongoing</span></div>
-    <div class="stat"><b id="sRegs">0</b><span>Registrations</span></div>
-  </div>
+<div class="row"><input id="q" placeholder="Search name or venue"></div>
 
-  <section class="panel admin-only">
-    <h2>🎪 Create a festival / big function (admin)</h2>
-    <p class="hint">A festival groups many events together, so students see all its options in one place.</p>
-    <form id="festForm">
-      <div class="form-grid">
-        <div><label>Festival name</label><input name="name" maxlength="60" required></div>
-        <div><label>Start date</label><input name="startDate" type="date" required></div>
-        <div><label>End date</label><input name="endDate" type="date" required></div>
-        <div class="full"><label>About the festival (a few lines)</label><textarea name="description" maxlength="300"></textarea></div>
-      </div>
-      <div class="row-end"><button class="btn btn-primary">Create festival</button></div>
-      <p class="msg" id="festMsg"></p>
-    </form>
-  </section>
-
-  <section class="panel admin-only">
-    <h2>➕ Add new event (admin)</h2>
-    <form id="addForm">
-      <div class="form-grid">
-        <div><label>Event name</label><input name="name" maxlength="49" required></div>
-        <div><label>Venue</label><input name="venue" maxlength="29" required></div>
-        <div><label>Start date</label><input name="startDate" type="date" required></div>
-        <div><label>End date (same day if one-day event)</label><input name="endDate" type="date" required></div>
-        <div><label>Daily start time</label><input name="start" type="time" required></div>
-        <div><label>Daily end time</label><input name="end" type="time" required></div>
-        <div><label>Participant seats</label><input name="capacity" type="number" min="1" max="10000" value="50" required></div>
-        <div><label>Audience seats (0 = unlimited)</label><input name="audienceCap" type="number" min="0" max="100000" value="0" required></div>
-        <div class="full"><label>Part of festival</label><select name="festival" id="festSel"></select></div>
-        <div class="full"><label>About the event (a few lines)</label><textarea name="description" maxlength="300"></textarea></div>
-      </div>
-      <div class="row-end"><button class="btn btn-primary">Add event</button></div>
-      <p class="msg" id="addMsg"></p>
-    </form>
-  </section>
-
-  <div class="toolbar"><input id="q" placeholder="🔍 Search festivals, events, venues or descriptions"></div>
-
-  <div id="list"></div>
-  <p class="empty" id="empty" hidden>Nothing found. The admin can add festivals and events after logging in.</p>
-</main>
-
-<footer>Demo version: data is saved in this browser (localStorage).</footer>
-
-<dialog id="loginDlg">
-  <form id="loginForm">
-    <h3>Admin login</h3>
-    <label>Password</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <p class="msg" id="loginMsg"></p>
-    <div class="row-end">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary">Login</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="regDlg">
-  <form id="regForm">
-    <h3 id="regTitle">Register</h3>
-    <div class="stack">
-      <div><label>Your name</label><input id="rName" maxlength="40" required></div>
-      <div><label>Roll number / Email</label><input id="rRoll" maxlength="40" required></div>
-    </div>
-    <p class="hint"><b>Participate</b> = you will take part in the event. <b>Attend as audience</b> = you will only come to watch.</p>
-    <div class="picks" id="regRows"></div>
-    <p class="msg" id="regMsg"></p>
-    <div class="row-end">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary">Confirm registration</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="fbDlg">
-  <form id="fbForm">
-    <h3 id="fbTitle">Feedback</h3>
-    <div class="stack">
-      <div><label>Your name (optional)</label><input id="fbName" maxlength="40"></div>
-      <div><label>Rating</label>
-        <select id="fbRating" required>
-          <option value="">Select rating</option>
-          <option value="5">★★★★★  Excellent</option>
-          <option value="4">★★★★☆  Good</option>
-          <option value="3">★★★☆☆  Average</option>
-          <option value="2">★★☆☆☆  Poor</option>
-          <option value="1">★☆☆☆☆  Very poor</option>
-        </select>
-      </div>
-      <div><label>Comment (optional)</label><textarea id="fbComment" maxlength="250"></textarea></div>
-    </div>
-    <p class="msg" id="fbMsg"></p>
-    <div class="row-end">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary">Submit feedback</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="listDlg">
-  <h3 id="listTitle"></h3>
-  <ul class="reglist" id="listBody"></ul>
-  <div class="row-end"><button type="button" class="btn btn-ghost" data-close>Close</button></div>
-</dialog>
-
-<div id="toast"></div>
+<table>
+  <thead><tr><th>Name</th><th>Venue</th><th>Date</th><th>Time</th><th></th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
 
 <script>
-const KEY = "campusEventsV3";
-const ADMIN_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";   // SHA-256 of the admin password
-let db = { festivals: [], events: [] };
-let isAdmin = false;
-let regTargets = [];
-let fbEventId = null;
+let all = [];
+const t = n => String(n).padStart(4, "0").replace(/(\d\d)(\d\d)/, "$1:$2");
 
-const $ = id => document.getElementById(id);
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-function loadData() {
-  try {
-    const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && Array.isArray(d.events) && Array.isArray(d.festivals)) db = d;
-  } catch (e) { db = { festivals: [], events: [] }; }
-}
-function saveData() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
-
-const toNum = s => parseInt(s.replace(":", ""), 10);
-const fmt = n => String(n).padStart(4, "0").replace(/(\d\d)(\d\d)/, "$1:$2");
-const todayStr = () => new Date().toLocaleDateString("en-CA");
-const nextId = arr => arr.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const overlaps = (a, b) => a.startDate <= b.endDate && b.startDate <= a.endDate && a.start < b.end && b.start < a.end;
-const days = e => Math.round((Date.parse(e.endDate) - Date.parse(e.startDate)) / 864e5) + 1;
-const dateText = e => e.startDate === e.endDate ? e.startDate : e.startDate + "  →  " + e.endDate + " (" + days(e) + " days)";
-const timeText = e => fmt(e.start) + " - " + fmt(e.end) + (e.startDate === e.endDate ? "" : " daily");
-const count = (e, t) => e.regs.filter(r => r.type === t).length;
-const avail = e => ({ p: count(e, "participant") < e.capacity, a: e.audienceCap === 0 || count(e, "audience") < e.audienceCap });
-const avg = e => e.feedback.length ? e.feedback.reduce((s, f) => s + f.rating, 0) / e.feedback.length : 0;
-const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
-const cmp = (a, b) => a.startDate.localeCompare(b.startDate) || a.start - b.start;
-
-let tt;
-function toast(m) {
-  const t = $("toast"); t.textContent = m; t.classList.add("show");
-  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2800);
-}
-
-async function sha256(s) {
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-}
-
-function setAdmin(v) {
-  isAdmin = v;
-  document.body.classList.toggle("admin", v);
-  $("roleBadge").textContent = v ? "Admin mode" : "Student view";
-  $("loginBtn").hidden = v;
-  $("logoutBtn").hidden = !v;
+async function load() {
+  all = await (await fetch("/api/events")).json();
   render();
 }
 
-/* ---------- rendering ---------- */
-function eventCard(e) {
-  const today = todayStr();
-  const past = e.endDate < today;
-  const ongoing = !past && e.startDate <= today;
-  const av = avail(e);
-  const pc = count(e, "participant"), ac = count(e, "audience");
-  const card = el("div", "card" + (past ? " past" : ""));
-
-  const top = el("div", "card-top");
-  top.appendChild(el("h3", "", e.name));
-  let label, cls;
-  if (past) { label = "Completed"; cls = "gray"; }
-  else if (!av.p) { label = "Participants full"; cls = "red"; }
-  else if (ongoing) { label = "Ongoing"; cls = "blue"; }
-  else { label = (e.capacity - pc) + " spots left"; cls = "green"; }
-  top.appendChild(el("span", "badge " + cls, label));
-  card.appendChild(top);
-
-  if (e.description) card.appendChild(el("p", "desc", e.description));
-  card.appendChild(el("p", "meta", "📍 " + e.venue));
-  card.appendChild(el("p", "meta", "📅 " + dateText(e)));
-  card.appendChild(el("p", "meta", "🕒 " + timeText(e)));
-
-  const bar = el("div", "bar"), fill = document.createElement("i");
-  fill.style.width = Math.min(100, Math.round(pc / e.capacity * 100)) + "%";
-  bar.appendChild(fill); card.appendChild(bar);
-  card.appendChild(el("p", "seats", "🎤 " + pc + " / " + e.capacity + " participants"));
-  card.appendChild(el("p", "seats", "👀 " + ac + (e.audienceCap ? " / " + e.audienceCap : "") + " audience"));
-  card.appendChild(el("p", "rate", e.feedback.length ? "⭐ " + avg(e).toFixed(1) + " (" + e.feedback.length + " feedback)" : "No feedback yet"));
-
-  const act = el("div", "actions");
-  const reg = el("button", "btn btn-primary", "Register");
-  reg.disabled = past || (!av.p && !av.a);
-  reg.onclick = () => openReg([e], "Register for " + e.name);
-  act.appendChild(reg);
-
-  const fb = el("button", "btn btn-ghost", "Feedback");
-  const started = e.startDate <= today;
-  fb.disabled = !started;
-  if (!started) fb.title = "Feedback opens when the event starts";
-  fb.onclick = () => openFeedback(e);
-  act.appendChild(fb);
-
-  const view = el("button", "btn btn-ghost admin-only", "Registrations");
-  view.onclick = () => openRegs(e);
-  act.appendChild(view);
-  const fbl = el("button", "btn btn-ghost admin-only", "Read feedback");
-  fbl.onclick = () => openFbList(e);
-  act.appendChild(fbl);
-  const del = el("button", "btn btn-danger admin-only", "Delete");
-  del.onclick = () => delEvent(e);
-  act.appendChild(del);
-
-  card.appendChild(act);
-  return card;
-}
-
-function festivalSection(f, evts) {
-  const today = todayStr();
-  const sec = el("section", "fest");
-  const head = el("div", "fest-head");
-  const left = el("div");
-  left.appendChild(el("h2", "", "🎪 " + f.name));
-  left.appendChild(el("p", "when", f.startDate === f.endDate ? f.startDate : f.startDate + "  →  " + f.endDate));
-  if (f.description) left.appendChild(el("p", "desc", f.description));
-  head.appendChild(left);
-
-  const right = el("div", "actions");
-  const open = db.events.filter(e => e.festivalId === f.id && e.endDate >= today)
-    .filter(e => { const a = avail(e); return a.p || a.a; }).sort(cmp);
-  const multi = el("button", "btn btn-primary", "Register for several events");
-  multi.disabled = open.length === 0;
-  multi.onclick = () => openReg(open, "Register in " + f.name);
-  right.appendChild(multi);
-  const del = el("button", "btn btn-danger admin-only", "Delete festival");
-  del.onclick = () => delFestival(f);
-  right.appendChild(del);
-  head.appendChild(right);
-  sec.appendChild(head);
-
-  const grid = el("div", "grid");
-  if (!evts.length) grid.appendChild(el("p", "hint", "No events in this festival yet."));
-  evts.forEach(e => grid.appendChild(eventCard(e)));
-  sec.appendChild(grid);
-  return sec;
-}
-
-function refreshFestSelect() {
-  const sel = $("festSel"), cur = sel.value;
-  sel.innerHTML = "";
-  sel.add(new Option("— None (standalone event) —", ""));
-  db.festivals.forEach(f => sel.add(new Option(f.name + " (" + f.startDate + " → " + f.endDate + ")", String(f.id))));
-  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
-}
-
 function render() {
-  const q = $("q").value.toLowerCase().trim();
-  const today = todayStr();
-  const list = $("list");
-  list.innerHTML = "";
-  const hit = e => !q || e.name.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q) || e.description.toLowerCase().includes(q);
-  let any = false;
+  const q = document.getElementById("q").value.toLowerCase();
+  const body = document.getElementById("list");
+  body.innerHTML = "";
+  all.filter(e => e.name.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q))
+     .forEach(e => {
+       const tr = document.createElement("tr");
+       [e.name, e.venue, e.date, t(e.start) + " - " + t(e.end)].forEach(v => {
+         const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+       });
+       const td = document.createElement("td");
+       const b = document.createElement("button");
+       b.textContent = "Delete";
+       b.onclick = () => del(e.id);
+       td.appendChild(b); tr.appendChild(td);
+       body.appendChild(tr);
+     });
+}
 
-  db.festivals.slice().sort((a, b) => a.startDate.localeCompare(b.startDate)).forEach(f => {
-    const all = db.events.filter(e => e.festivalId === f.id).sort(cmp);
-    const nameHit = !q || f.name.toLowerCase().includes(q) || f.description.toLowerCase().includes(q);
-    const evts = nameHit ? all : all.filter(hit);
-    if (!nameHit && !evts.length) return;
-    any = true;
-    list.appendChild(festivalSection(f, evts));
+async function del(id) {
+  await fetch("/api/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ id })
   });
-
-  const solo = db.events.filter(e => !db.festivals.some(f => f.id === e.festivalId)).sort(cmp).filter(hit);
-  if (solo.length) {
-    any = true;
-    if (db.festivals.length) list.appendChild(el("h2", "section-title", "Other events"));
-    const grid = el("div", "grid solo");
-    solo.forEach(e => grid.appendChild(eventCard(e)));
-    list.appendChild(grid);
-  }
-  $("empty").hidden = any;
-
-  refreshFestSelect();
-  $("sEvents").textContent = db.events.length;
-  $("sFests").textContent = db.festivals.length;
-  $("sUpcoming").textContent = db.events.filter(e => e.endDate >= today).length;
-  $("sRegs").textContent = db.events.reduce((n, e) => n + e.regs.length, 0);
+  load();
 }
 
-/* ---------- admin actions ---------- */
-function delEvent(e) {
-  if (!isAdmin) return;
-  if (!confirm('Delete "' + e.name + '" with its registrations and feedback?')) return;
-  db.events = db.events.filter(x => x.id !== e.id);
-  saveData(); render(); toast("Event deleted");
-}
-function delFestival(f) {
-  if (!isAdmin) return;
-  const n = db.events.filter(e => e.festivalId === f.id).length;
-  if (!confirm('Delete festival "' + f.name + '" and its ' + n + ' event(s)?')) return;
-  db.events = db.events.filter(e => e.festivalId !== f.id);
-  db.festivals = db.festivals.filter(x => x.id !== f.id);
-  saveData(); render(); toast("Festival deleted");
-}
+document.getElementById("q").oninput = render;
 
-function openRegs(e) {
-  if (!isAdmin) return;
-  $("listTitle").textContent = "Registrations: " + e.name;
-  const ul = $("listBody"); ul.innerHTML = "";
-  ul.appendChild(el("li", "sum", "Participants " + count(e, "participant") + "/" + e.capacity +
-    "  ·  Audience " + count(e, "audience") + (e.audienceCap ? "/" + e.audienceCap : "")));
-  if (!e.regs.length) ul.appendChild(el("li", "", "No registrations yet."));
-  e.regs.forEach((r, i) => {
-    const li = el("li");
-    const info = el("div");
-    info.appendChild(el("span", "", r.name + "  (" + (r.type === "participant" ? "Participant" : "Audience") + ")"));
-    info.appendChild(el("small", "", r.roll));
-    li.appendChild(info);
-    const rm = el("button", "btn btn-danger", "Remove");
-    rm.onclick = () => { e.regs.splice(i, 1); saveData(); render(); openRegs(e); toast("Registration removed"); };
-    li.appendChild(rm);
-    ul.appendChild(li);
-  });
-  if (!$("listDlg").open) $("listDlg").showModal();
-}
-
-function openFbList(e) {
-  if (!isAdmin) return;
-  $("listTitle").textContent = "Feedback: " + e.name;
-  const ul = $("listBody"); ul.innerHTML = "";
-  ul.appendChild(el("li", "sum", e.feedback.length ? "Average rating " + avg(e).toFixed(1) + " / 5  ·  " + e.feedback.length + " response(s)" : "No feedback yet."));
-  e.feedback.forEach((f, i) => {
-    const li = el("li");
-    const info = el("div");
-    info.appendChild(el("span", "", f.name + "  " + stars(f.rating)));
-    if (f.comment) info.appendChild(el("small", "", f.comment));
-    li.appendChild(info);
-    const rm = el("button", "btn btn-danger", "Remove");
-    rm.onclick = () => { e.feedback.splice(i, 1); saveData(); render(); openFbList(e); toast("Feedback removed"); };
-    li.appendChild(rm);
-    ul.appendChild(li);
-  });
-  if (!$("listDlg").open) $("listDlg").showModal();
-}
-
-/* ---------- student actions ---------- */
-function openReg(evts, title) {
-  regTargets = evts;
-  $("regTitle").textContent = title;
-  $("regForm").reset(); $("regMsg").textContent = "";
-  const rows = $("regRows"); rows.innerHTML = "";
-  evts.forEach(e => {
-    const av = avail(e);
-    const row = el("div", "pick");
-    const info = el("div");
-    info.appendChild(el("b", "", e.name));
-    info.appendChild(el("small", "", dateText(e) + "  ·  " + timeText(e)));
-    row.appendChild(info);
-    const sel = document.createElement("select");
-    sel.dataset.id = e.id;
-    if (evts.length > 1) sel.add(new Option("— Skip this event —", ""));
-    const op = new Option(av.p ? "Participate (I will take part)" : "Participate (full)", "participant");
-    op.disabled = !av.p; sel.add(op);
-    const oa = new Option(av.a ? "Attend as audience (just watching)" : "Audience (full)", "audience");
-    oa.disabled = !av.a; sel.add(oa);
-    if (evts.length === 1) sel.value = av.p ? "participant" : "audience";
-    row.appendChild(sel);
-    rows.appendChild(row);
-  });
-  $("regDlg").showModal();
-}
-
-function openFeedback(e) {
-  fbEventId = e.id;
-  $("fbTitle").textContent = "Feedback: " + e.name;
-  $("fbForm").reset(); $("fbMsg").textContent = "";
-  $("fbDlg").showModal();
-}
-
-/* ---------- events wiring ---------- */
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
-$("q").oninput = render;
-$("loginBtn").onclick = () => { $("loginForm").reset(); $("loginMsg").textContent = ""; $("loginDlg").showModal(); };
-$("logoutBtn").onclick = () => { setAdmin(false); toast("Logged out"); };
-
-$("loginForm").onsubmit = async ev => {
+document.getElementById("f").onsubmit = async ev => {
   ev.preventDefault();
-  if (!(window.crypto && crypto.subtle)) {
-    $("loginMsg").textContent = "Login needs a secure page (use the https link).";
-    return;
-  }
-  const h = await sha256($("pw").value);
-  if (h === ADMIN_HASH) { $("loginDlg").close(); setAdmin(true); toast("Welcome, admin"); }
-  else { $("loginMsg").textContent = "Wrong password"; }
-};
-
-$("festForm").onsubmit = ev => {
-  ev.preventDefault();
-  if (!isAdmin) return;
   const d = Object.fromEntries(new FormData(ev.target));
-  const f = { id: nextId(db.festivals), name: d.name.trim(), startDate: d.startDate, endDate: d.endDate, description: d.description.trim() };
-  const msg = $("festMsg");
-  if (!f.name) { msg.textContent = "Please enter a festival name"; return; }
-  if (f.endDate < f.startDate) { msg.textContent = "End date must be on or after the start date"; return; }
-  msg.textContent = "";
-  db.festivals.push(f); saveData(); ev.target.reset(); render(); toast("Festival created");
-};
-
-$("addForm").onsubmit = ev => {
-  ev.preventDefault();
-  if (!isAdmin) return;
-  const d = Object.fromEntries(new FormData(ev.target));
-  const e = {
-    id: nextId(db.events), festivalId: d.festival ? parseInt(d.festival, 10) : null,
-    name: d.name.trim(), venue: d.venue.trim(),
-    startDate: d.startDate, endDate: d.endDate, start: toNum(d.start), end: toNum(d.end),
-    capacity: parseInt(d.capacity, 10), audienceCap: parseInt(d.audienceCap, 10) || 0,
-    description: d.description.trim(), regs: [], feedback: []
-  };
-  const msg = $("addMsg");
-  if (!e.name || !e.venue) { msg.textContent = "Please fill name and venue"; return; }
-  if (e.endDate < e.startDate) { msg.textContent = "End date must be on or after the start date"; return; }
-  if (e.end <= e.start) { msg.textContent = "Daily end time must be after the start time"; return; }
-  if (!(e.capacity >= 1)) { msg.textContent = "Participant seats must be at least 1"; return; }
-  const fest = db.festivals.find(f => f.id === e.festivalId);
-  if (fest && (e.startDate < fest.startDate || e.endDate > fest.endDate)) {
-    msg.textContent = "Event dates must be within the festival dates (" + fest.startDate + " to " + fest.endDate + ")"; return;
-  }
-  const clash = db.events.find(x => same(x.venue, e.venue) && overlaps(x, e));
-  if (clash) { msg.textContent = 'Clash with "' + clash.name + '": same venue, overlapping date and time'; return; }
-  msg.textContent = "";
-  db.events.push(e); saveData(); ev.target.reset(); render(); toast("Event added");
-};
-
-$("regForm").onsubmit = ev => {
-  ev.preventDefault();
-  const msg = $("regMsg");
-  const name = $("rName").value.trim(), roll = $("rRoll").value.trim();
-  if (!name || !roll) { msg.textContent = "Please enter your name and roll number / email"; return; }
-
-  const picks = [];
-  $("regRows").querySelectorAll("select").forEach(s => {
-    if (!s.value) return;
-    const e = db.events.find(x => x.id === parseInt(s.dataset.id, 10));
-    if (e) picks.push({ e: e, type: s.value });
+  d.start = d.start.replace(":", "");
+  d.end = d.end.replace(":", "");
+  const r = await fetch("/api/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(d)
   });
-  if (!picks.length) { msg.textContent = "Choose at least one event"; return; }
-
-  const today = todayStr();
-  for (const p of picks) {
-    const e = p.e;
-    if (e.endDate < today) { msg.textContent = '"' + e.name + '" is already completed'; return; }
-    if (e.regs.some(r => same(r.roll, roll))) { msg.textContent = 'You are already registered for "' + e.name + '"'; return; }
-    const av = avail(e);
-    if (p.type === "participant" && !av.p) { msg.textContent = '"' + e.name + '": no participant seats left'; return; }
-    if (p.type === "audience" && !av.a) { msg.textContent = '"' + e.name + '": no audience seats left'; return; }
-    const other = db.events.find(x => x.id !== e.id && overlaps(x, e) && x.regs.some(r => same(r.roll, roll)));
-    if (other) { msg.textContent = '"' + e.name + '" overlaps with "' + other.name + '" that you already joined'; return; }
-  }
-  for (let i = 0; i < picks.length; i++)
-    for (let j = i + 1; j < picks.length; j++)
-      if (overlaps(picks[i].e, picks[j].e)) {
-        msg.textContent = '"' + picks[i].e.name + '" and "' + picks[j].e.name + '" are at the same time. Choose one.'; return;
-      }
-
-  picks.forEach(p => p.e.regs.push({ name: name, roll: roll, type: p.type, time: Date.now() }));
-  saveData(); $("regDlg").close(); render();
-  toast("Registered for " + picks.length + " event" + (picks.length > 1 ? "s" : "") + "!");
+  const j = await r.json();
+  document.getElementById("msg").textContent = j.error || "";
+  if (r.ok) ev.target.reset();
+  load();
 };
 
-$("fbForm").onsubmit = ev => {
-  ev.preventDefault();
-  const e = db.events.find(x => x.id === fbEventId);
-  if (!e) return;
-  const r = parseInt($("fbRating").value, 10);
-  if (!(r >= 1 && r <= 5)) { $("fbMsg").textContent = "Please select a rating"; return; }
-  e.feedback.push({ name: $("fbName").value.trim() || "Anonymous", rating: r, comment: $("fbComment").value.trim(), time: Date.now() });
-  saveData(); $("fbDlg").close(); render(); toast("Thanks for your feedback!");
-};
-
-loadData();
-setAdmin(false);
+load();
 </script>
 </body>
 </html>
